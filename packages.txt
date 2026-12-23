@@ -1,0 +1,69 @@
+# The live system that carries the installer. It has no desktop and no graphics drivers: the
+# installer draws on the picture the firmware has set up.
+
+# Base
+filesystem
+generic-release
+bash
+coreutils
+util-linux
+procps-ng
+systemd
+systemd-udev
+systemd-resolved
+dbus-broker
+kmod
+glibc-minimal-langpack
+xkeyboard-config
+libxkbcommon
+kbd
+pciutils
+
+# Kernel and boot
+kernel-core
+kernel-modules-core
+kernel-modules
+dracut
+dracut-live
+plymouth
+plymouth-plugin-script
+shim-x64
+grub2-efi-x64
+grub2-efi-x64-cdboot
+grub2-efi-x64-modules
+grub2-pc
+grub2-pc-modules
+grub2-tools
+grub2-tools-extra
+efibootmgr
+
+# Disks
+gdisk
+dosfstools
+e2fsprogs
+btrfs-progs
+cryptsetup
+smartmontools
+
+# Network
+NetworkManager
+NetworkManager-wifi
+wpa_supplicant
+wireless-regdb
+iproute
+curl
+ca-certificates
+iwlwifi-dvm-firmware
+iwlwifi-mvm-firmware
+iwlwifi-mld-firmware
+atheros-firmware
+realtek-firmware
+mt7xxx-firmware
+brcmfmac-firmware
+
+# Putting the system on the disk
+bootc
+bootupd
+ostree
+skopeo
+flatpak

@@ -1,0 +1,10 @@
+NAME="Hale"
+VERSION="0.1 (Kurulum)"
+ID=hale
+ID_LIKE="fedora"
+VERSION_ID=45
+PRETTY_NAME="Hale 0.1"
+VARIANT="Installer"
+VARIANT_ID=installer
+LOGO=hale
+HOME_URL="https://github.com/Hale-Linux"

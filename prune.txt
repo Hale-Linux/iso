@@ -1,0 +1,13 @@
+# Installed because something names them, not needed to install Hale.
+podman-sequoia
+aardvark-dns
+passt
+criu
+criu-libs
+iwlbluetooth-firmware
+glibc-gconv-extra
+# Only for flatpak-bisect and flatpak-coredumpctl.
+python3
+python3-libs
+python-pip-wheel
+mpdecimal

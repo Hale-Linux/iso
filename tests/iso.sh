@@ -1,0 +1,39 @@
+#!/bin/bash
+# Checks a finished medium without starting it.  usage: tests/iso.sh FILE.iso
+set -uo pipefail
+
+iso=$(realpath "${1:?usage: iso.sh FILE.iso}")
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+bad=0
+check() { if eval "$2"; then printf '  ok    %s\n' "$1"; else printf '  FAIL  %s\n' "$1"; bad=$((bad + 1)); fi; }
+holds() { [[ $(strings -a "$1" | grep -cE "$2") -gt 0 ]]; }
+
+xorriso -indev "$iso" -report_el_torito plain > "$work/boot" 2>/dev/null
+xorriso -indev "$iso" -report_system_area plain > "$work/disk" 2>/dev/null
+xorriso -indev "$iso" -find / -type f > "$work/files" 2>/dev/null
+xorriso -osirrox on -indev "$iso" -extract /EFI/BOOT "$work/efi" -extract /boot/grub2/grub.cfg "$work/grub.cfg" > /dev/null 2>&1
+
+xorriso -osirrox on -indev "$iso" -extract /LiveOS/squashfs.img "$work/live" > /dev/null 2>&1
+unsquashfs -l -d "" "$work/live" > "$work/tree" 2>/dev/null
+
+check "size is at most 450 MiB" '(( $(stat -c %s "$iso") <= 450 * 1048576 ))'
+check "is called HALE" 'grep -q "Volume id *: .HALE." "$work/boot"'
+check "starts with BIOS" 'grep -q "boot img.*BIOS *y" "$work/boot"'
+check "starts with UEFI" 'grep -q "boot img.*UEFI *y" "$work/boot"'
+# The type of an EFI system partition, as its bytes stand on the disk.
+check "starts from a USB stick" 'grep -q "28732ac11ff8d211ba4b00a0c93ec93b" "$work/disk" && grep -q "grub2-mbr" "$work/disk"'
+check "holds kernel, initramfs and live system" '[[ $(grep -cE "/images/(vmlinuz|initrd.img)|/LiveOS/squashfs.img" "$work/files") == 3 ]]'
+check "shim is signed by Microsoft" 'holds "$work/efi/BOOTX64.EFI" "Microsoft Corporation"'
+check "GRUB is signed by Fedora" 'holds "$work/efi/grubx64.efi" "Fedora Secure Boot|Red Hat|fedora"'
+check "boot menu has no placeholder left" '[[ -s $work/grub.cfg ]] && ! grep -q "@" "$work/grub.cfg"'
+for file in usr/bin/{bootc,skopeo,podman,flatpak,cryptsetup,sfdisk,mkfs.btrfs,mkfs.ext4,mkfs.vfat,efibootmgr,nmcli} \
+    usr/lib/ostree/prepare-root.conf usr/libexec/podman/netavark; do
+    check "has ${file##*/}" 'grep -qE "^/?(usr/sbin/${file##*/}|$file)$" "$work/tree"'
+done
+check "has no graphics drivers" '! grep -qE "drivers/gpu/drm/(amd|i915|nouveau|xe)/" "$work/tree"'
+check "has no package cache" '! grep -q "\.rpm$" "$work/tree"'
+
+echo
+if ((bad)); then echo "$bad checks failed"; exit 1; fi
+echo "all checks passed"
