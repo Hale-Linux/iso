@@ -9,7 +9,7 @@ bad=0
 check() { if eval "$2"; then printf '  ok    %s\n' "$1"; else printf '  FAIL  %s\n' "$1"; bad=$((bad + 1)); fi; }
 holds() { [[ $(strings -a "$1" | grep -cE "$2") -gt 0 ]]; }
 
-xorriso -indev "$iso" -report_el_torito plain > "$work/boot" 2>/dev/null
+xorriso -indev "$iso" -report_el_torito plain -pvd_info > "$work/boot" 2>/dev/null
 xorriso -indev "$iso" -report_system_area plain > "$work/disk" 2>/dev/null
 xorriso -indev "$iso" -find / -type f > "$work/files" 2>/dev/null
 xorriso -osirrox on -indev "$iso" -extract /EFI/BOOT "$work/efi" -extract /boot/grub2/grub.cfg "$work/grub.cfg" > /dev/null 2>&1
@@ -18,7 +18,7 @@ xorriso -osirrox on -indev "$iso" -extract /LiveOS/squashfs.img "$work/live" > /
 unsquashfs -l -d "" "$work/live" > "$work/tree" 2>/dev/null
 
 check "size is at most 450 MiB" '(( $(stat -c %s "$iso") <= 450 * 1048576 ))'
-check "is called HALE" 'grep -q "Volume id *: .HALE." "$work/boot"'
+check "is called HALE" 'grep -q "^Volume Id *: HALE$" "$work/boot"'
 check "starts with BIOS" 'grep -q "boot img.*BIOS *y" "$work/boot"'
 check "starts with UEFI" 'grep -q "boot img.*UEFI *y" "$work/boot"'
 # The type of an EFI system partition, as its bytes stand on the disk.
