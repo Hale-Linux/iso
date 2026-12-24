@@ -1,0 +1,23 @@
+# Only on the large medium, which carries the image of the system: hands it to the installer the way a registry
+# on the internet would, reachable from this computer alone.
+[Unit]
+Description=Image of the system on this medium
+ConditionPathExists=/run/initramfs/live/images/hale/index.json
+ConditionPathExists=/usr/libexec/hale/hale-registry
+Before=hale-installer.service
+
+[Service]
+ExecStart=/usr/libexec/hale/hale-registry -listen 127.0.0.1:5000 hale-linux/hale=/run/initramfs/live/images/hale
+ExecStartPost=+/usr/bin/install -D -m 0644 /usr/share/hale/install/image-on-medium.json /run/hale/image.json
+Restart=on-failure
+DynamicUser=yes
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET
+
+[Install]
+WantedBy=multi-user.target

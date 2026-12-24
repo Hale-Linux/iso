@@ -2,11 +2,15 @@
 # Make the bootable ISO out of the live system. Starts from CD and USB, with UEFI (also with
 # Secure Boot, through Fedora's signed shim) and with an old BIOS.
 #
-# usage: 30-medium.sh LIVE_ROOT OUT.iso
+# usage: 30-medium.sh LIVE_ROOT OUT.iso [IMAGE_LAYOUT FULL.iso]
+#   With the folder of a finished system image it also makes a second, large medium that carries the image
+#   and so installs without an internet connection.
 set -euo pipefail
 
 ctx=$(dirname "$(dirname "$(realpath "$0")")")
-live=$(realpath "${1:?usage: 30-medium.sh LIVE_ROOT OUT.iso}") out=${2:?}
+live=$(realpath "${1:?usage: 30-medium.sh LIVE_ROOT OUT.iso [IMAGE_LAYOUT FULL.iso]}") out=${2:?}
+image=${3:-} full=${4:-}
+[[ -z $image || ( -s $image/index.json && -n $full ) ]] || { echo "no image in $image, or no name for the large medium" >&2; exit 1; }
 label=HALE
 work=$(mktemp -d "$(dirname "$out")/medium.XXXXXX")
 trap 'rm -rf "$work"' EXIT
@@ -51,10 +55,16 @@ chroot "$live" grub2-mkimage -O i386-pc-eltorito -d /usr/lib/grub/i386-pc -o /tm
 mv "$live/tmp/eltorito.img" "$tree/images/eltorito.img"; rm -f "$live/tmp/embedded.cfg"
 mkdir -p "$tree/boot/grub2/i386-pc"
 
-xorriso -as mkisofs -quiet -o "$out" -R -J -joliet-long -V "$label" \
-    --grub2-mbr "$pc/boot_hybrid.img" -partition_offset 16 -appended_part_as_gpt \
-    -append_partition 2 C12A7328-F81F-11D2-BA4B-00A0C93EC93B "$work/efi.img" -iso_mbr_part_type EBD0A0A2-B9E5-4433-87C0-68B6B72699C7 \
-    -c boot.cat --boot-catalog-hide -b images/eltorito.img -no-emul-boot -boot-load-size 4 -boot-info-table --grub2-boot-info \
-    -eltorito-alt-boot -e '--interval:appended_partition_2:all::' -no-emul-boot "$tree"
-du -m "$tree"/images/* "$tree"/LiveOS/* "$out"
-sha256sum "$out" | tee "$out.sha256"
+# usage: medium OUT [GRAFT=SOURCE...]
+medium() {
+    local to=$1; shift
+    xorriso -as mkisofs -quiet -o "$to" -R -J -joliet-long -V "$label" \
+        --grub2-mbr "$pc/boot_hybrid.img" -partition_offset 16 -appended_part_as_gpt \
+        -append_partition 2 C12A7328-F81F-11D2-BA4B-00A0C93EC93B "$work/efi.img" -iso_mbr_part_type EBD0A0A2-B9E5-4433-87C0-68B6B72699C7 \
+        -c boot.cat --boot-catalog-hide -b images/eltorito.img -no-emul-boot -boot-load-size 4 -boot-info-table --grub2-boot-info \
+        -eltorito-alt-boot -e '--interval:appended_partition_2:all::' -no-emul-boot -graft-points "/=$tree" "$@"
+    sha256sum "$to" | tee "$to.sha256"
+}
+medium "$out"
+[[ -z $image ]] || medium "$full" "/images/hale=$(realpath "$image")"
+du -m "$tree"/images/* "$tree"/LiveOS/* "$out" ${full:+"$full"}

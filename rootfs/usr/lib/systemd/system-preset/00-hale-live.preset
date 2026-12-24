@@ -1,5 +1,6 @@
 # The installer and what it needs. Nothing else runs on the medium.
 enable hale-installer.service
+enable hale-local-image.service
 enable NetworkManager.service
 enable systemd-resolved.service
 enable systemd-timesyncd.service

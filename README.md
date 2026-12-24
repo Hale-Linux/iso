@@ -1,7 +1,8 @@
 # Hale installation medium
 
 A small live system that starts the Hale installer. The operating system itself is not on it: the
-installer downloads the newest image while it installs.
+installer downloads the newest image while it installs. A second, large medium can be made that carries
+the image and installs without an internet connection; everything else on it is the same.
 
 | path | what it is |
 |---|---|

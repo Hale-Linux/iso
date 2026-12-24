@@ -17,7 +17,16 @@ xorriso -osirrox on -indev "$iso" -extract /EFI/BOOT "$work/efi" -extract /boot/
 xorriso -osirrox on -indev "$iso" -extract /LiveOS/squashfs.img "$work/live" > /dev/null 2>&1
 unsquashfs -l -d "" "$work/live" > "$work/tree" 2>/dev/null
 
-check "size is at most 450 MiB" '(( $(stat -c %s "$iso") <= 450 * 1048576 ))'
+limit=450
+if grep -q "/images/hale/index.json" "$work/files"; then  # the large medium carries the image of the system
+    limit=2400
+    xorriso -osirrox on -indev "$iso" -extract /images/hale/index.json "$work/index.json" > /dev/null 2>&1
+    blob() { xorriso -osirrox on -indev "$iso" -extract "/images/hale/blobs/${1/://}" "$work/blob" > /dev/null 2>&1; cat "$work/blob"; rm -f "$work/blob"; }
+    check "carries the whole image" 'n=0; for d in $(blob "$(jq -r ".manifests[0].digest" "$work/index.json")" | jq -r ".config.digest, .layers[].digest"); do
+        grep -q "/images/hale/blobs/${d/://}" "$work/files" || { echo "missing: $d"; n=1; break; }; done; ((n == 0))'
+    check "can hand the image to the installer" 'grep -q "usr/libexec/hale/hale-registry$" "$work/tree" && grep -q "multi-user.target.wants/hale-local-image.service$" "$work/tree"'
+fi
+check "size is at most $limit MiB" '(( $(stat -c %s "$iso") <= limit * 1048576 ))'
 check "is called HALE" 'grep -q "^Volume Id *: HALE$" "$work/boot"'
 check "starts with BIOS" 'grep -q "boot img.*BIOS *y" "$work/boot"'
 check "starts with UEFI" 'grep -q "boot img.*UEFI *y" "$work/boot"'
