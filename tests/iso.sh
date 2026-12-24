@@ -41,6 +41,14 @@ for file in usr/bin/{bootc,skopeo,podman,flatpak,cryptsetup,sfdisk,mkfs.btrfs,mk
     check "has ${file##*/}" 'grep -qE "^/?(usr/sbin/${file##*/}|$file)$" "$work/tree"'
 done
 check "knows the key of Hale" 'grep -q "usr/share/pki/containers/hale.pub$" "$work/tree"'
+# Signing in to a subscription is a page of the installer. A medium without this part of Memo does all the rest, so
+# nobody notices. The program is asked with the libraries that the medium has.
+unsquashfs -q -n -d "$work/root" "$work/live" usr/lib/memo usr/lib64 lib64 lib "usr/lib/ld-linux*" > /dev/null 2>&1
+chmod -R u+w "$work/root"  # or only root could remove it afterwards
+inside() { if ((EUID)); then unshare --map-root-user chroot "$work/root" "$@"; else chroot "$work/root" "$@"; fi; }
+check "has the part memo-package-medium" '[[ -s $work/root/usr/lib/memo/setup.json ]] &&
+    (cd "$work"/root/usr/lib/memo/binaries/linux/cliproxy* && sha256sum --quiet --check SHA256) 2> /dev/null'
+check "can sign in to a subscription" 'said=$(inside /usr/lib/memo/setup 2>&1 < /dev/null); [[ $said == *"setup login --service"* ]] || { echo "it says: ${said:0:200}"; false; }'
 check "has no graphics drivers" '! grep -qE "drivers/gpu/drm/(amd|i915|nouveau|xe)/" "$work/tree"'
 check "has no package cache" '! grep -q "\.rpm$" "$work/tree"'
 
