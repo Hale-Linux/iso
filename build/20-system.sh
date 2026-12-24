@@ -55,9 +55,10 @@ systemctl preset-all >/dev/null 2>&1 || systemctl preset-all
 ln -sfn /usr/lib/systemd/system/multi-user.target /etc/systemd/system/default.target
 systemctl mask systemd-firstboot.service getty@tty1.service systemd-update-done.service ldconfig.service >/dev/null 2>&1
 
+# It ignores 1024x768, which is all a BIOS offers, until DeviceTimeout is over: black, also while it asks for a password.
 splash=text
 if [[ -f /usr/share/plymouth/themes/hale/hale.plymouth ]]; then splash=hale; fi
-printf '[Daemon]\nTheme=%s\nShowDelay=0\nDeviceTimeout=8\nDeviceScale=1\nUseSimpledrm=1\n' "$splash" > /usr/share/plymouth/plymouthd.defaults
+printf '[Daemon]\nTheme=%s\nShowDelay=0\nDeviceTimeout=1\nDeviceScale=1\nUseSimpledrm=1\n' "$splash" > /usr/share/plymouth/plymouthd.defaults
 
 export DRACUT_NO_XATTR=1
 mkdir -p /var/roothome /root
