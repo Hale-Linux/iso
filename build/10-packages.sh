@@ -19,8 +19,14 @@ mapfile -t prune <<< "$(list "$ctx/prune.txt")"
 present=()
 for name in "${prune[@]}"; do if rpm --root "$live" -q "$name" >/dev/null 2>&1; then present+=("$name"); fi; done
 if ((${#present[@]})); then rpm --root "$live" -e --nodeps --noscripts "${present[@]}"; fi
+
 # The rules for the labels that bootc and the installer write; the live system itself runs without SELinux.
 # They come last and without scripts: with them in place systemd's tools fail on a kernel without SELinux.
+# Of the packages that come along, tools for changing rules and the Python they need, nothing is used.
+names() { rpm --root "$live" -qa --qf '%{NAME}\n' | sort; }
+before=$(names)
 add nodocs,noscripts,notriggers selinux-policy-targeted
+mapfile -t extra <<< "$(names | grep -vxF "$before" | grep -vx selinux-policy-targeted)"
+rpm --root "$live" -e --nodeps --noscripts "${extra[@]}"
 
 rpm --root "$live" -qa --qf '%{NAME} %{VERSION}-%{RELEASE}\n' | sort > "$live/usr/share/hale-packages.txt"
