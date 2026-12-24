@@ -52,7 +52,7 @@ systemctl mask systemd-firstboot.service getty@tty1.service systemd-update-done.
 
 splash=text
 if [[ -f /usr/share/plymouth/themes/hale/hale.plymouth ]]; then splash=hale; fi
-printf '[Daemon]\nTheme=%s\nShowDelay=0\nDeviceTimeout=8\nUseSimpledrm=1\n' "$splash" > /usr/share/plymouth/plymouthd.defaults
+printf '[Daemon]\nTheme=%s\nShowDelay=0\nDeviceTimeout=8\nDeviceScale=1\nUseSimpledrm=1\n' "$splash" > /usr/share/plymouth/plymouthd.defaults
 
 export DRACUT_NO_XATTR=1
 mkdir -p /var/roothome /root

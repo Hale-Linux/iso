@@ -26,6 +26,7 @@ kernel-modules
 dracut
 dracut-live
 plymouth
+plymouth-plugin-label
 plymouth-plugin-script
 shim-x64
 grub2-efi-x64
