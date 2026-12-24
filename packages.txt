@@ -16,6 +16,8 @@ kmod
 glibc-minimal-langpack
 xkeyboard-config
 libxkbcommon
+libinput
+tzdata
 kbd
 pciutils
 
