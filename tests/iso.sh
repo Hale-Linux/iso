@@ -40,6 +40,7 @@ for file in usr/bin/{bootc,skopeo,podman,flatpak,cryptsetup,sfdisk,mkfs.btrfs,mk
     usr/lib/ostree/prepare-root.conf usr/libexec/podman/netavark etc/selinux/config etc/selinux/targeted/contexts/files/file_contexts; do
     check "has ${file##*/}" 'grep -qE "^/?(usr/sbin/${file##*/}|$file)$" "$work/tree"'
 done
+check "knows the key of Hale" 'grep -q "usr/share/pki/containers/hale.pub$" "$work/tree"'
 check "has no graphics drivers" '! grep -qE "drivers/gpu/drm/(amd|i915|nouveau|xe)/" "$work/tree"'
 check "has no package cache" '! grep -q "\.rpm$" "$work/tree"'
 
