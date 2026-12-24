@@ -65,6 +65,7 @@ mkdir -p /var/roothome /root
 dracut --force --no-hostonly --kver "$kver" --reproducible --zstd "/usr/lib/modules/$kver/initramfs.img" "$kver"
 
 # A program without its library only fails in front of the person, with a black screen.
-lost=$(find /usr/bin /usr/libexec /usr/lib/systemd -xdev -type f -perm /111 -exec ldd {} + 2>/dev/null |
+# (ldd fails for every script it is handed, which says nothing.)
+lost=$({ find /usr/bin /usr/libexec /usr/lib/systemd -xdev -type f -perm /111 -exec ldd {} + 2>/dev/null || true; } |
     sed -n '/^\//h; /not found/{G; s/^[[:space:]]*\([^ ]*\).*\n\(.*\):$/\2 \1/p}' | sort -u)
 [[ -z $lost ]] || { printf 'programs without their libraries:\n%s\n' "$lost" >&2; exit 1; }
