@@ -37,7 +37,7 @@ check "shim is signed by Microsoft" 'holds "$work/efi/BOOTX64.EFI" "Microsoft Co
 check "GRUB is signed by Fedora" 'holds "$work/efi/grubx64.efi" "Fedora Secure Boot|Red Hat|fedora"'
 check "boot menu has no placeholder left" '[[ -s $work/grub.cfg ]] && ! grep -q "@" "$work/grub.cfg"'
 for file in usr/bin/{bootc,skopeo,podman,flatpak,cryptsetup,sfdisk,mkfs.btrfs,mkfs.ext4,mkfs.vfat,efibootmgr,nmcli} \
-    usr/lib/ostree/prepare-root.conf usr/libexec/podman/netavark; do
+    usr/lib/ostree/prepare-root.conf usr/libexec/podman/netavark etc/selinux/config etc/selinux/targeted/contexts/files/file_contexts; do
     check "has ${file##*/}" 'grep -qE "^/?(usr/sbin/${file##*/}|$file)$" "$work/tree"'
 done
 check "has no graphics drivers" '! grep -qE "drivers/gpu/drm/(amd|i915|nouveau|xe)/" "$work/tree"'

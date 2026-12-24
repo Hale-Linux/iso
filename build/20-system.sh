@@ -39,6 +39,10 @@ find /usr/share/locale -mindepth 1 -maxdepth 1 ! -name 'tr*' ! -name 'en*' ! -na
 rm -rf /usr/share/{doc,man,info,gtk-doc,licenses/*/COPYING.LESSER} /usr/share/hwdata/{oui.txt,iab.txt} /usr/share/misc/magic \
     /usr/lib64/python3.*/{test,ensurepip,idlelib,turtledemo} /var/cache/* /var/log/* /var/lib/dnf
 
+# Of SELinux only the finished rules are read here, not the parts they were made from.
+rm -rf /etc/selinux/targeted/active /var/lib/selinux /usr/share/selinux
+[[ -s /etc/selinux/config && -n $(ls /etc/selinux/targeted/policy) ]]
+
 # The live system starts the same way everywhere and asks nothing.
 ln -sfn ../usr/lib/os-release /etc/os-release
 ln -sfn ../usr/share/zoneinfo/UTC /etc/localtime

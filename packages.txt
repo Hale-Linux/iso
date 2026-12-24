@@ -68,3 +68,5 @@ bootupd
 ostree
 skopeo
 flatpak
+# The rules for the labels that bootc and the installer write. The live system itself runs without SELinux.
+selinux-policy-targeted
