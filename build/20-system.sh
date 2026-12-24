@@ -41,7 +41,8 @@ rm -rf /usr/share/{doc,man,info,gtk-doc,licenses/*/COPYING.LESSER} /usr/share/hw
 
 # Of SELinux only the finished rules are read here, not the parts they were made from.
 rm -rf /etc/selinux/targeted/active /var/lib/selinux /usr/share/selinux
-[[ -s /etc/selinux/config && -n $(ls /etc/selinux/targeted/policy) ]]
+printf 'SELINUX=enforcing\nSELINUXTYPE=targeted\n' > /etc/selinux/config
+[[ -n $(ls /etc/selinux/targeted/policy) ]]
 
 # The live system starts the same way everywhere and asks nothing.
 ln -sfn ../usr/lib/os-release /etc/os-release
