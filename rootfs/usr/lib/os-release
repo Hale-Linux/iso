@@ -1,9 +1,9 @@
 NAME="Hale"
-VERSION="0.2.1 (Kurulum)"
+VERSION="0.2.2 (Kurulum)"
 ID=hale
 ID_LIKE="fedora"
 VERSION_ID=45
-PRETTY_NAME="Hale 0.2.1"
+PRETTY_NAME="Hale 0.2.2"
 VARIANT="Installer"
 VARIANT_ID=installer
 LOGO=hale
